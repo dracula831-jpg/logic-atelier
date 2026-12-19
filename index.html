@@ -36,7 +36,7 @@
         </div>
         <div>
           <h1 class="text-lg font-black tracking-tight text-slate-900 leading-tight">邏輯工坊：思維解密室</h1>
-          <p class="text-xs text-slate-500 font-medium">Logic Atelier · 80 題形式邏輯 × 素養思辨</p>
+          <p class="text-xs text-slate-500 font-medium">Logic Atelier · 200 題形式邏輯 × 素養思辨</p>
         </div>
       </button>
 
@@ -76,13 +76,13 @@
               </span>
               <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2.5">拆解線索、識破陷阱，鍛鍊清晰的邏輯腦！</h2>
               <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-                收錄 <strong class="text-white">80 道原創邏輯題</strong>（含 32 題長文情境素養題），涵蓋校園科展、食安、醫療稽核、合約 SLA 與媒體識讀。上方可隨時切換 <strong class="text-white">國小中高年級</strong> 與 <strong class="text-white">大人進階</strong> 雙軌題庫！
+                收錄 <strong class="text-white">200 道原創邏輯題</strong>（國小與大人各 100 題、含 152 題長文情境素養題），涵蓋校園科展、食安、醫療稽核、合約 SLA 與媒體識讀。上方可隨時切換 <strong class="text-white">國小中高年級</strong> 與 <strong class="text-white">大人進階</strong> 雙軌題庫！
               </p>
             </div>
             <div class="flex md:flex-col gap-3 shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 min-w-[190px]">
               <div class="flex items-center justify-between gap-4">
                 <span class="text-xs text-slate-300">目前模式解鎖</span>
-                <strong id="lobby-solved-count" class="mono text-lg font-black text-amber-300">0 / 40</strong>
+                <strong id="lobby-solved-count" class="mono text-lg font-black text-amber-300">0 / 100</strong>
               </div>
               <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
                 <div id="lobby-solved-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
@@ -96,7 +96,7 @@
 
         <!-- 素養題快速篩選列 -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
-          <div class="text-xs sm:text-sm font-bold text-slate-600">選擇四大邏輯訓練場（每關 10 題，含 4 題長文素養題）：</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600">選擇四大邏輯訓練場（每關 25 題，國小與大人各 100 題）：</div>
           <button id="btn-literacy-filter" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-amber-50 transition">📘 只練長文素養題</button>
         </div>
 
@@ -104,7 +104,7 @@
           <article data-mode="detective" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-teal-400 transition cursor-pointer flex flex-col">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">🕵️</div>
-              <span id="badge-detective" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+              <span id="badge-detective" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 25 完成</span>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1.5">真假偵探社</h3>
             <p class="text-sm text-slate-600 mb-4 flex-1">運用「矛盾律」、「歸謬法」與「約束滿足」，從科展失竊、圖書館尋寶到臨床稽核與跨國併購案中找出唯一真相！</p>
@@ -117,7 +117,7 @@
           <article data-mode="conditional" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-amber-400 transition cursor-pointer flex flex-col">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">🃏</div>
-              <span id="badge-conditional" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+              <span id="badge-conditional" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 25 完成</span>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1.5">若 P 則 Q 實驗室</h3>
             <p class="text-sm text-slate-600 mb-4 flex-1">透過「沃森翻牌」與「合約／食安條款判讀」，精通逆否命題、笛摩根定律與連鎖條件推論。</p>
@@ -130,7 +130,7 @@
           <article data-mode="syllogism" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-indigo-400 transition cursor-pointer flex flex-col">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">⭕</div>
-              <span id="badge-syllogism" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+              <span id="badge-syllogism" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 25 完成</span>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1.5">文氏圖與三段論法庭</h3>
             <p class="text-sm text-slate-600 mb-4 flex-1">看懂「所有、有些、沒有」的集合關係！用動態 SVG 文氏圖親眼驗證生態保育、期刊審查與財經統計的推論有效性。</p>
@@ -143,7 +143,7 @@
           <article data-mode="fallacy" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-rose-400 transition cursor-pointer flex flex-col">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">🚨</div>
-              <span id="badge-fallacy" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+              <span id="badge-fallacy" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 25 完成</span>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1.5">謬誤抓漏大作戰</h3>
             <p class="text-sm text-slate-600 mb-4 flex-1">從生活對話、廣告文案、數據發表會與投資決策中，抓出沉沒成本、櫻桃採摘、訴諸無知、合成謬誤等 16 種邏輯漏洞！</p>
