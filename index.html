@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>邏輯工坊：思維解密室 — 國小中高年級與大人的邏輯學遊戲</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="antialiased selection:bg-teal-200 selection:text-teal-900">
+  <!-- Toast 通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold shadow-xl"></div>
+
+  <!-- 重置確認 Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">要清除目前的邏輯紀錄嗎？</h3>
+      <p class="text-sm text-slate-600 mb-5">這將會歸零你的思維積分、稱號與各關卡完成進度，方便重新挑戰。</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">取消</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">確認重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-sm px-4 py-3 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <button id="btn-home" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-600 to-indigo-700 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="12" r="6"></circle>
+            <circle cx="15" cy="12" r="6"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-black tracking-tight text-slate-900 leading-tight">邏輯工坊：思維解密室</h1>
+          <p class="text-xs text-slate-500 font-medium">Logic Atelier · 80 題形式邏輯 × 素養思辨</p>
+        </div>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="難度模式切換">
+          <button id="btn-track-kids" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">🌱 國小中高年級</button>
+          <button id="btn-track-adult" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">🧠 大人進階</button>
+        </div>
+
+        <button id="btn-sound-toggle" class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-base transition" title="切換音效">🔊</button>
+
+        <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+          <div>
+            <div id="player-rank" class="text-xs font-extrabold text-teal-800 leading-tight">Lv.1 好奇觀察家</div>
+            <div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+              <div id="xp-bar" class="h-full bg-gradient-to-r from-teal-500 to-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-right pl-1 border-l border-slate-200">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">XP</div>
+            <div id="total-xp" class="mono text-sm font-black text-slate-800 leading-none">0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 1. 大廳 LOBBY -->
+      <section id="view-lobby" class="view-section active">
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white p-6 sm:p-8 mb-6 shadow-lg relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-teal-400/10 blur-2xl pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-2xl">
+              <span id="hero-track-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-400/20 text-teal-200 border border-teal-400/30 mb-3">
+                🌱 目前模式：國小中高年級（含 108 課綱長文素養題）
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2.5">拆解線索、識破陷阱，鍛鍊清晰的邏輯腦！</h2>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                收錄 <strong class="text-white">80 道原創邏輯題</strong>（含 32 題長文情境素養題），涵蓋校園科展、食安、醫療稽核、合約 SLA 與媒體識讀。上方可隨時切換 <strong class="text-white">國小中高年級</strong> 與 <strong class="text-white">大人進階</strong> 雙軌題庫！
+              </p>
+            </div>
+            <div class="flex md:flex-col gap-3 shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 min-w-[190px]">
+              <div class="flex items-center justify-between gap-4">
+                <span class="text-xs text-slate-300">目前模式解鎖</span>
+                <strong id="lobby-solved-count" class="mono text-lg font-black text-amber-300">0 / 40</strong>
+              </div>
+              <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                <div id="lobby-solved-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <button id="btn-open-guide-hero" class="mt-1 w-full py-2 px-3 rounded-xl bg-white text-slate-900 text-xs font-extrabold hover:bg-teal-50 transition">
+                📖 打開邏輯工具箱 (16)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 素養題快速篩選列 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+          <div class="text-xs sm:text-sm font-bold text-slate-600">選擇四大邏輯訓練場（每關 10 題，含 4 題長文素養題）：</div>
+          <button id="btn-literacy-filter" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-amber-50 transition">📘 只練長文素養題</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-6">
+          <article data-mode="detective" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-teal-400 transition cursor-pointer flex flex-col">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">🕵️</div>
+              <span id="badge-detective" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1.5">真假偵探社</h3>
+            <p class="text-sm text-slate-600 mb-4 flex-1">運用「矛盾律」、「歸謬法」與「約束滿足」，從科展失竊、圖書館尋寶到臨床稽核與跨國併購案中找出唯一真相！</p>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs font-bold text-teal-700">內建「真／假」草稿標記板</span>
+              <span class="text-sm font-extrabold text-teal-700 group-hover:translate-x-1 transition">開始推理 →</span>
+            </div>
+          </article>
+
+          <article data-mode="conditional" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-amber-400 transition cursor-pointer flex flex-col">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">🃏</div>
+              <span id="badge-conditional" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1.5">若 P 則 Q 實驗室</h3>
+            <p class="text-sm text-slate-600 mb-4 flex-1">透過「沃森翻牌」與「合約／食安條款判讀」，精通逆否命題、笛摩根定律與連鎖條件推論。</p>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs font-bold text-amber-700">互動翻牌 × 條件素養</span>
+              <span class="text-sm font-extrabold text-amber-700 group-hover:translate-x-1 transition">進入實驗室 →</span>
+            </div>
+          </article>
+
+          <article data-mode="syllogism" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-indigo-400 transition cursor-pointer flex flex-col">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">⭕</div>
+              <span id="badge-syllogism" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1.5">文氏圖與三段論法庭</h3>
+            <p class="text-sm text-slate-600 mb-4 flex-1">看懂「所有、有些、沒有」的集合關係！用動態 SVG 文氏圖親眼驗證生態保育、期刊審查與財經統計的推論有效性。</p>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs font-bold text-indigo-700">視覺化集合 × 反例圖解</span>
+              <span class="text-sm font-extrabold text-indigo-700 group-hover:translate-x-1 transition">開庭審理 →</span>
+            </div>
+          </article>
+
+          <article data-mode="fallacy" class="mode-launch-card group bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:border-rose-400 transition cursor-pointer flex flex-col">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center text-2xl group-hover:scale-105 transition">🚨</div>
+              <span id="badge-fallacy" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 10 完成</span>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1.5">謬誤抓漏大作戰</h3>
+            <p class="text-sm text-slate-600 mb-4 flex-1">從生活對話、廣告文案、數據發表會與投資決策中，抓出沉沒成本、櫻桃採摘、訴諸無知、合成謬誤等 16 種邏輯漏洞！</p>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span class="text-xs font-bold text-rose-700">生活與新聞批判思考</span>
+              <span class="text-sm font-extrabold text-rose-700 group-hover:translate-x-1 transition">抓出漏洞 →</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white/80 border border-slate-200 rounded-2xl px-5 py-3.5 text-sm">
+          <div class="flex items-center gap-2 text-slate-600">
+            <span>💡</span>
+            <span>想先複習「逆否命題」、「沉沒成本」或「櫻桃採摘」？可隨時查看 <button id="btn-open-guide-footer" class="font-bold text-teal-700 underline hover:text-teal-900">邏輯工具箱</button>。</span>
+          </div>
+          <button id="btn-reset-progress" class="text-xs font-bold text-slate-400 hover:text-rose-600 transition">重置紀錄</button>
+        </div>
+      </section>
+
+      <!-- 2. 遊戲關卡主視圖 PLAY VIEW -->
+      <section id="view-play" class="view-section">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <button id="btn-back-lobby" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition">
+            ← 返回大廳
+          </button>
+
+          <div class="flex-1 max-w-md mx-2">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1">
+              <span id="play-mode-label">真假偵探社</span>
+              <span id="play-progress-text" class="mono">第 1 / 10 題</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="play-progress-bar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="play-combo-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">🔥 2 連勝</span>
+            <div class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600">
+              本局 <strong id="play-score" class="mono text-sm text-teal-700 ml-1">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="q-track-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">🌱 國小中高年級</span>
+              <span id="q-literacy-pill" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">📘 素養閱讀題</span>
+              <span id="q-tag-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">矛盾律</span>
+            </div>
+            <button id="btn-hint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+              💡 邏輯提示
+            </button>
+          </div>
+
+          <h2 id="q-title" class="text-xl sm:text-2xl font-black text-slate-900 mb-3"></h2>
+          <p id="q-scenario" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4"></p>
+
+          <div id="q-hint-box" class="hidden mb-5 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-2.5">
+            <span class="text-base leading-none mt-0.5">💡</span>
+            <div><strong class="font-bold">思維提示：</strong><span id="q-hint-text"></span></div>
+          </div>
+
+          <div id="q-stage" class="mb-5"></div>
+          <p id="q-question" class="text-base font-extrabold text-slate-900 mb-3"></p>
+          <div id="q-controls"></div>
+          <div id="q-feedback" class="hidden mt-6 rounded-2xl p-5 border"></div>
+        </div>
+      </section>
+
+      <!-- 3. 關卡結算 RESULT VIEW -->
+      <section id="view-result" class="view-section">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-lg max-w-xl mx-auto p-7 sm:p-9 text-center">
+          <div id="res-emoji" class="text-5xl mb-3">🏆</div>
+          <h2 id="res-heading" class="text-2xl font-black text-slate-900 mb-1.5">本輪思維特訓完成！</h2>
+          <p id="res-sub" class="text-sm text-slate-600 mb-6"></p>
+
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="text-xs font-bold text-slate-500 mb-1">獲得積分</div>
+              <div id="res-xp" class="mono text-xl font-black text-teal-700">+0</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="text-xs font-bold text-slate-500 mb-1">答對題數</div>
+              <div id="res-acc" class="mono text-xl font-black text-indigo-700">0 / 10</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="text-xs font-bold text-slate-500 mb-1">最高連勝</div>
+              <div id="res-combo" class="mono text-xl font-black text-amber-600">0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button id="btn-res-lobby" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-sm hover:bg-slate-200 transition">🏛️ 回到大廳</button>
+            <button id="btn-res-retry" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm hover:bg-teal-700 shadow-sm transition">🔄 再挑戰一次</button>
+            <button id="btn-res-switch" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 shadow-sm transition">⚡ 切換難度試試</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 邏輯工具箱 GUIDE VIEW -->
+      <section id="view-guide" class="view-section">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-3">
+            <button id="btn-guide-back" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition">
+              ← 返回大廳
+            </button>
+            <h2 class="text-xl font-black text-slate-900">📖 邏輯工具箱（點擊卡片翻面）</h2>
+          </div>
+
+          <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+            <button data-guide-filter="all" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">全部 (16)</button>
+            <button data-guide-filter="formal" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">形式邏輯</button>
+            <button data-guide-filter="fallacy" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">常見謬誤</button>
+          </div>
+        </div>
+
+        <div id="guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+    </main>
+
+    <footer class="mt-8 pt-4 border-t border-slate-200/80 text-center text-xs text-slate-500">
+      邏輯工坊：思維解密室 · 專為國小中高年級與大人設計的邏輯學互動遊戲
+    </footer>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
