@@ -85,7 +85,9 @@
     locked: false,
     scratchMarks: {},
     selectedWasonCards: new Set(),
-    guideFilter: "all"
+    guideFilter: "all",
+    guideSearch: "",
+    guideReturnView: "lobby"
   };
 
   function loadState() {
@@ -365,6 +367,13 @@
     if (litPill) litPill.classList.toggle("hidden", !q.isLiteracy);
 
     document.getElementById("q-tag-pill").textContent = q.tag;
+    const logicPill = document.getElementById("q-logic-pill");
+    if (logicPill) {
+      logicPill.textContent = "🧭 使用邏輯：作答後揭曉";
+      logicPill.disabled = true;
+      logicPill.dataset.guideId = "";
+      logicPill.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 cursor-default transition";
+    }
     document.getElementById("q-title").textContent = q.title;
 
     const scenarioEl = document.getElementById("q-scenario");
@@ -656,6 +665,29 @@
     const feedbackEl = document.getElementById("q-feedback");
     feedbackEl.classList.remove("hidden");
 
+    const conceptName = q.logicConcept || q.tag || "形式邏輯推理";
+    const guideId = q.guideId || "";
+
+    const logicPill = document.getElementById("q-logic-pill");
+    if (logicPill) {
+      logicPill.textContent = `🧭 使用邏輯：${conceptName}`;
+      logicPill.disabled = !guideId;
+      logicPill.dataset.guideId = guideId;
+      logicPill.className = guideId
+        ? "px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-300 hover:bg-indigo-100 cursor-pointer transition"
+        : "px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200 cursor-default transition";
+    }
+
+    const conceptBanner = `
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/85 border border-slate-200/90 px-3.5 py-2.5 mb-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-900">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-xs font-black">🧭 本題使用邏輯</span>
+          <span>${conceptName}</span>
+        </div>
+        ${guideId ? `<button type="button" id="btn-jump-guide" class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition">📖 查看工具箱詳解 →</button>` : ""}
+      </div>
+    `;
+
     if (isCorrect) {
       SFX.correct();
       state.combo += 1;
@@ -670,12 +702,13 @@
 
       feedbackEl.className = "mt-6 rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50/90 text-emerald-950";
       feedbackEl.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <strong class="text-base font-black text-emerald-800">🎉 推理精準！（+${gained} XP）</strong>
           <button id="btn-next-q" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-xs transition">
             ${state.qIndex + 1 < state.qList.length ? "下一題 →" : "查看本輪成績 →"}
           </button>
         </div>
+        ${conceptBanner}
         <p class="text-sm leading-relaxed text-emerald-900"><strong>📖 邏輯解析：</strong>${q.explanation}</p>
       `;
     } else {
@@ -684,14 +717,20 @@
 
       feedbackEl.className = "mt-6 rounded-2xl p-5 border-2 border-rose-300 bg-rose-50/90 text-rose-950";
       feedbackEl.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <strong class="text-base font-black text-rose-800">🔍 差一點就抓到了！看看關鍵推理：</strong>
           <button id="btn-next-q" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow-xs transition">
             ${state.qIndex + 1 < state.qList.length ? "下一題 →" : "查看本輪成績 →"}
           </button>
         </div>
+        ${conceptBanner}
         <p class="text-sm leading-relaxed text-rose-900"><strong>📖 邏輯解析：</strong>${q.explanation}</p>
       `;
+    }
+
+    const jumpBtn = document.getElementById("btn-jump-guide");
+    if (jumpBtn && guideId) {
+      jumpBtn.addEventListener("click", () => openGuideCard(guideId, "play"));
     }
 
     document.getElementById("play-score").textContent = state.sessionScore;
@@ -725,28 +764,53 @@
   // =========================================================================
   // 7. 邏輯工具箱（3D 翻轉知識卡）
   // =========================================================================
-  function renderGuide() {
+  const GUIDE_CAT_META = {
+    deduction: { label: "推理法則", cls: "bg-teal-50 text-teal-700 border border-teal-200/80" },
+    conditional: { label: "條件與集合", cls: "bg-indigo-50 text-indigo-700 border border-indigo-200/80" },
+    fallacy: { label: "邏輯謬誤", cls: "bg-rose-50 text-rose-700 border border-rose-200/80" }
+  };
+
+  function renderGuide(highlightCardId = "") {
     const grid = document.getElementById("guide-grid");
-    const list = state.guideFilter === "all"
-      ? GUIDE_CARDS
-      : GUIDE_CARDS.filter((c) => c.category === state.guideFilter);
+    const qText = (state.guideSearch || "").trim().toLowerCase();
+    const list = GUIDE_CARDS.filter((c) => {
+      if (state.guideFilter !== "all" && c.category !== state.guideFilter) return false;
+      if (!qText) return true;
+      return (
+        c.title.toLowerCase().includes(qText) ||
+        c.en.toLowerCase().includes(qText) ||
+        (c.formula || "").toLowerCase().includes(qText) ||
+        c.kids.toLowerCase().includes(qText) ||
+        c.adult.toLowerCase().includes(qText) ||
+        c.example.toLowerCase().includes(qText)
+      );
+    });
 
     grid.innerHTML = "";
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500 font-semibold">
+          找不到符合「${state.guideSearch}」的邏輯卡片，試試看其他關鍵字吧！
+        </div>`;
+      return;
+    }
+
     list.forEach((card) => {
+      const cat = GUIDE_CAT_META[card.category] || GUIDE_CAT_META.deduction;
       const wrap = document.createElement("div");
-      wrap.className = "flip-card-wrap h-64 cursor-pointer";
+      wrap.id = `guide-card-${card.id}`;
+      wrap.className = "flip-card-wrap h-72 cursor-pointer";
       wrap.innerHTML = `
         <div class="flip-card-inner">
           <div class="flip-face bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between hover:border-teal-400 transition">
             <div class="flex items-center justify-between">
               <span class="text-3xl">${card.icon}</span>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                card.category === "formal" ? "bg-indigo-50 text-indigo-700" : "bg-rose-50 text-rose-700"
-              }">${card.category === "formal" ? "形式邏輯" : "邏輯謬誤"}</span>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${cat.cls}">${cat.label}</span>
             </div>
             <div>
-              <h3 class="text-lg font-black text-slate-900">${card.title}</h3>
-              <p class="mono text-xs text-slate-500 mt-0.5">${card.en}</p>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">${card.title}</h3>
+              <p class="mono text-[11px] text-slate-500 mt-0.5">${card.en}</p>
+              ${card.formula ? `<div class="mono mt-2 inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200/80">${card.formula}</div>` : ""}
             </div>
             <p class="text-xs text-slate-600 line-clamp-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100">例：${card.example}</p>
             <div class="text-center text-[11px] font-bold text-teal-700">點擊翻面看白話與進階解析 ↻</div>
@@ -777,6 +841,35 @@
       });
       grid.appendChild(wrap);
     });
+
+    if (highlightCardId) {
+      const targetEl = document.getElementById(`guide-card-${highlightCardId}`);
+      if (targetEl) {
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetEl.classList.add("guide-highlight", "flipped");
+          setTimeout(() => targetEl.classList.remove("guide-highlight"), 3200);
+        }, 120);
+      }
+    }
+  }
+
+  function openGuideCard(cardId, fromView = "lobby") {
+    SFX.tap();
+    state.guideReturnView = fromView;
+    state.guideFilter = "all";
+    state.guideSearch = "";
+    const searchInput = document.getElementById("guide-search-input");
+    if (searchInput) searchInput.value = "";
+    document.querySelectorAll(".guide-filter-btn").forEach((b) => {
+      b.className = b.dataset.guideFilter === "all"
+        ? "guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white"
+        : "guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100";
+    });
+    const backBtn = document.getElementById("btn-guide-back");
+    if (backBtn) backBtn.textContent = fromView === "play" ? "← 返回題目" : "← 返回大廳";
+    renderGuide(cardId);
+    switchView("guide");
   }
 
   // =========================================================================
@@ -797,16 +890,37 @@
 
     document.getElementById("btn-guide-back").addEventListener("click", () => {
       SFX.tap();
-      switchView("lobby");
+      const target = state.guideReturnView === "play" ? "play" : "lobby";
+      state.guideReturnView = "lobby";
+      switchView(target);
     });
 
-    const openGuide = () => {
-      SFX.tap();
-      renderGuide();
-      switchView("guide");
-    };
+    const openGuide = () => openGuideCard("", "lobby");
     document.getElementById("btn-open-guide-hero").addEventListener("click", openGuide);
     document.getElementById("btn-open-guide-footer").addEventListener("click", openGuide);
+
+    const logicPill = document.getElementById("q-logic-pill");
+    if (logicPill) {
+      logicPill.addEventListener("click", () => {
+        const gid = logicPill.dataset.guideId;
+        if (gid) openGuideCard(gid, "play");
+      });
+    }
+
+    const searchInput = document.getElementById("guide-search-input");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        state.guideSearch = e.target.value || "";
+        renderGuide();
+      });
+    }
+
+    const countTrackQuestions = (onlyLit) => {
+      return ["detective", "conditional", "syllogism", "fallacy"].reduce((acc, m) => {
+        const list = (QUESTION_BANK[m] && QUESTION_BANK[m][state.track]) || [];
+        return acc + (onlyLit ? list.filter((q) => q.isLiteracy).length : list.length);
+      }, 0);
+    };
 
     document.getElementById("btn-track-kids").addEventListener("click", () => {
       if (state.track === "kids") return;
@@ -814,7 +928,7 @@
       state.track = "kids";
       saveState();
       updateGlobalUI();
-      showToast("已切換為 🌱 國小中高年級題庫（40 題）");
+      showToast(`已切換為 🌱 國小中高年級題庫（${countTrackQuestions(state.literacyOnly)} 題）`);
       if (state.view === "play") startMode(state.currentMode);
     });
 
@@ -824,7 +938,7 @@
       state.track = "adult";
       saveState();
       updateGlobalUI();
-      showToast("已切換為 🧠 大人進階題庫（40 題）");
+      showToast(`已切換為 🧠 大人進階題庫（${countTrackQuestions(state.literacyOnly)} 題）`);
       if (state.view === "play") startMode(state.currentMode);
     });
 
@@ -834,7 +948,11 @@
         SFX.tap();
         state.literacyOnly = !state.literacyOnly;
         updateGlobalUI();
-        showToast(state.literacyOnly ? "📘 已切換：只挑戰長文素養題（16 題）" : "📚 已切換：挑戰完整題庫（40 題）");
+        showToast(
+          state.literacyOnly
+            ? `📘 已切換：只挑戰長文素養題（${countTrackQuestions(true)} 題）`
+            : `📚 已切換：挑戰完整題庫（${countTrackQuestions(false)} 題）`
+        );
       });
     }
 

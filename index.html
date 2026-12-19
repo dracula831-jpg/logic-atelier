@@ -36,7 +36,7 @@
         </div>
         <div>
           <h1 class="text-lg font-black tracking-tight text-slate-900 leading-tight">邏輯工坊：思維解密室</h1>
-          <p class="text-xs text-slate-500 font-medium">Logic Atelier · 200 題形式邏輯 × 素養思辨</p>
+          <p class="text-xs text-slate-500 font-medium">Logic Atelier · 200 題形式邏輯 × 30 張邏輯工具箱</p>
         </div>
       </button>
 
@@ -76,10 +76,10 @@
               </span>
               <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2.5">拆解線索、識破陷阱，鍛鍊清晰的邏輯腦！</h2>
               <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-                收錄 <strong class="text-white">200 道原創邏輯題</strong>（國小與大人各 100 題、含 152 題長文情境素養題），涵蓋校園科展、食安、醫療稽核、合約 SLA 與媒體識讀。上方可隨時切換 <strong class="text-white">國小中高年級</strong> 與 <strong class="text-white">大人進階</strong> 雙軌題庫！
+                收錄 <strong class="text-white">200 道原創邏輯題</strong>（國小與大人各 100 題、含 152 題長文情境素養題），每題作答後皆標示<strong class="text-white">使用的邏輯名稱</strong>並可一鍵跳轉至 <strong class="text-white">30 張邏輯工具箱</strong> 深入複習！
               </p>
             </div>
-            <div class="flex md:flex-col gap-3 shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 min-w-[190px]">
+            <div class="flex md:flex-col gap-3 shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 min-w-[195px]">
               <div class="flex items-center justify-between gap-4">
                 <span class="text-xs text-slate-300">目前模式解鎖</span>
                 <strong id="lobby-solved-count" class="mono text-lg font-black text-amber-300">0 / 100</strong>
@@ -88,7 +88,7 @@
                 <div id="lobby-solved-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
               </div>
               <button id="btn-open-guide-hero" class="mt-1 w-full py-2 px-3 rounded-xl bg-white text-slate-900 text-xs font-extrabold hover:bg-teal-50 transition">
-                📖 打開邏輯工具箱 (16)
+                📖 打開邏輯工具箱 (30)
               </button>
             </div>
           </div>
@@ -120,7 +120,7 @@
               <span id="badge-conditional" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 25 完成</span>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1.5">若 P 則 Q 實驗室</h3>
-            <p class="text-sm text-slate-600 mb-4 flex-1">透過「沃森翻牌」與「合約／食安條款判讀」，精通逆否命題、笛摩根定律與連鎖條件推論。</p>
+            <p class="text-sm text-slate-600 mb-4 flex-1">透過「沃森翻牌」與「合約／食安條款判讀」，精通逆否命題、笛摩根定律、充要條件與連鎖推論。</p>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
               <span class="text-xs font-bold text-amber-700">互動翻牌 × 條件素養</span>
               <span class="text-sm font-extrabold text-amber-700 group-hover:translate-x-1 transition">進入實驗室 →</span>
@@ -146,7 +146,7 @@
               <span id="badge-fallacy" class="mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 / 25 完成</span>
             </div>
             <h3 class="text-lg font-black text-slate-900 mb-1.5">謬誤抓漏大作戰</h3>
-            <p class="text-sm text-slate-600 mb-4 flex-1">從生活對話、廣告文案、數據發表會與投資決策中，抓出沉沒成本、櫻桃採摘、訴諸無知、合成謬誤等 16 種邏輯漏洞！</p>
+            <p class="text-sm text-slate-600 mb-4 flex-1">從生活對話、廣告文案、數據發表會與投資決策中，抓出沉沒成本、櫻桃採摘、訴諸無知、合成謬誤等 15 種常見邏輯漏洞！</p>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
               <span class="text-xs font-bold text-rose-700">生活與新聞批判思考</span>
               <span class="text-sm font-extrabold text-rose-700 group-hover:translate-x-1 transition">抓出漏洞 →</span>
@@ -157,7 +157,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white/80 border border-slate-200 rounded-2xl px-5 py-3.5 text-sm">
           <div class="flex items-center gap-2 text-slate-600">
             <span>💡</span>
-            <span>想先複習「逆否命題」、「沉沒成本」或「櫻桃採摘」？可隨時查看 <button id="btn-open-guide-footer" class="font-bold text-teal-700 underline hover:text-teal-900">邏輯工具箱</button>。</span>
+            <span>想先複習「笛摩根定律」、「逆否命題」、「中詞不周延」或「沉沒成本」？可隨時查看 <button id="btn-open-guide-footer" class="font-bold text-teal-700 underline hover:text-teal-900">邏輯工具箱 (30 張)</button>。</span>
           </div>
           <button id="btn-reset-progress" class="text-xs font-bold text-slate-400 hover:text-rose-600 transition">重置紀錄</button>
         </div>
@@ -173,7 +173,7 @@
           <div class="flex-1 max-w-md mx-2">
             <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1">
               <span id="play-mode-label">真假偵探社</span>
-              <span id="play-progress-text" class="mono">第 1 / 10 題</span>
+              <span id="play-progress-text" class="mono">第 1 / 25 題</span>
             </div>
             <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
               <div id="play-progress-bar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
@@ -193,7 +193,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <span id="q-track-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">🌱 國小中高年級</span>
               <span id="q-literacy-pill" class="hidden px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">📘 素養閱讀題</span>
-              <span id="q-tag-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">矛盾律</span>
+              <span id="q-tag-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">情境推理</span>
+              <button id="q-logic-pill" type="button" disabled class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 cursor-default transition">🧭 使用邏輯：作答後揭曉</button>
             </div>
             <button id="btn-hint" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
               💡 邏輯提示
@@ -229,7 +230,7 @@
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
               <div class="text-xs font-bold text-slate-500 mb-1">答對題數</div>
-              <div id="res-acc" class="mono text-xl font-black text-indigo-700">0 / 10</div>
+              <div id="res-acc" class="mono text-xl font-black text-indigo-700">0 / 25</div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
               <div class="text-xs font-bold text-slate-500 mb-1">最高連勝</div>
@@ -247,19 +248,27 @@
 
       <!-- 4. 邏輯工具箱 GUIDE VIEW -->
       <section id="view-guide" class="view-section">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-3">
             <button id="btn-guide-back" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition">
               ← 返回大廳
             </button>
-            <h2 class="text-xl font-black text-slate-900">📖 邏輯工具箱（點擊卡片翻面）</h2>
+            <div>
+              <h2 class="text-xl font-black text-slate-900">📖 邏輯工具箱（30 張翻轉知識卡）</h2>
+              <p class="text-xs text-slate-500 font-medium">點擊卡片翻面查看「🌱 國小白話懂」與「🧠 大人精準定義」</p>
+            </div>
           </div>
 
-          <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
-            <button data-guide-filter="all" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">全部 (16)</button>
-            <button data-guide-filter="formal" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">形式邏輯</button>
-            <button data-guide-filter="fallacy" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">常見謬誤</button>
+          <div class="inline-flex flex-wrap bg-white p-1 rounded-xl border border-slate-200 shadow-xs gap-1">
+            <button data-guide-filter="all" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">全部 (30)</button>
+            <button data-guide-filter="deduction" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">推理法則 (8)</button>
+            <button data-guide-filter="conditional" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">條件與集合 (7)</button>
+            <button data-guide-filter="fallacy" class="guide-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100">邏輯謬誤 (15)</button>
           </div>
+        </div>
+
+        <div class="mb-5">
+          <input id="guide-search-input" type="search" placeholder="🔍 搜尋邏輯名稱、英文或關鍵字（例如：逆否、笛摩根、中詞不周延、滑坡、沉沒成本）..." class="w-full px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-800 placeholder-slate-400 shadow-xs focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 transition" />
         </div>
 
         <div id="guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
